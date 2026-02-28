@@ -83,9 +83,64 @@ graph LR
 | `command` | ✅ | Executable to run (`"python"`, `"dotnet"`, `"node"`) |
 | `args` | ❌ | Command-line arguments |
 | `env` | ❌ | Environment variables for the MCP process |
+| `description` | ❌ | Human-readable description of what this server does (injected into system prompt) |
+| `parameters` | ❌ | Documents the parameters the server's tools accept (injected into system prompt) |
 
 > [!TIP]
 > All fields support template variables (`{{variable}}`), resolved from pipeline inputs at build time.
+
+---
+
+## 📝 Tool Documentation (`description` & `parameters`)
+
+MCP servers expose tools via the MCP protocol, but the LLM may not know **when** or **how** to use them. Add `description` and `parameters` to give the LLM context:
+
+```yaml
+settings:
+  mcp_servers:
+    jira:
+      command: "npx"
+      args: ["-y", "@anthropic/mcp-jira"]
+      description: "Search and manage Jira tickets"
+      parameters:
+        project_key:
+          description: "The Jira project key"
+          example: "PROJ-123"
+        assignee:
+          description: "Filter by assignee email"
+      env:
+        JIRA_TOKEN: "{{jira_token}}"
+```
+
+### Parameter fields
+
+| Field | Description |
+|---|---|
+| `description` | What this parameter does |
+| `example` | Example value (shown inline) |
+
+### How it works
+
+When a step has MCP servers with `description` or `parameters`, CodeGenesis automatically appends an **Available MCP Tools** section to the system prompt:
+
+```markdown
+## Available MCP Tools
+
+### jira
+
+Search and manage Jira tickets
+
+**Parameters:**
+
+- `project_key`: The Jira project key (example: `PROJ-123`)
+- `assignee`: Filter by assignee email
+```
+
+> [!NOTE]
+> `description` and `parameters` are **YAML-only metadata**. They are injected into the system prompt — they are **not** written to the `--mcp-config` JSON sent to Claude CLI.
+
+> [!TIP]
+> Servers without `description` or `parameters` are silently skipped — no noise in the system prompt.
 
 ---
 
