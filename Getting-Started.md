@@ -1,45 +1,47 @@
-# Getting Started
+# 🚀 Getting Started
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (preview)
-- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code/getting-started) installed and authenticated
-- An [Anthropic API key](https://console.anthropic.com/) configured for Claude Code
+| Requirement | Link |
+|---|---|
+| .NET 10 SDK (preview) | [Download](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| Claude Code CLI | [Getting Started](https://docs.anthropic.com/en/docs/claude-code/getting-started) |
+| Anthropic API key | [Console](https://console.anthropic.com/) |
 
-### Installing Claude Code
+---
+
+## 📥 Installing Claude Code
 
 ```bash
 npm install -g @anthropic-ai/claude-code
 ```
 
-After installing, authenticate:
+After installing, authenticate and verify:
 
 ```bash
 claude login
-```
-
-Verify that it works:
-
-```bash
 claude --version
 ```
 
+> [!NOTE]
 > For detailed setup instructions, see the [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/getting-started).
 
-## 1. Clone the repository
+---
+
+## 1️⃣ Clone the repository
 
 ```bash
 git clone https://github.com/viamus/code-genesis.git
 cd code-genesis
 ```
 
-## 2. Build the project
+## 2️⃣ Build the project
 
 ```bash
 dotnet build
 ```
 
-## 3. Run the hello-world pipeline
+## 3️⃣ Run the hello-world pipeline
 
 ```bash
 dotnet run --project CodeGenesis.Engine -- run-pipeline examples/hello-world.yml
@@ -53,8 +55,11 @@ dotnet run --project CodeGenesis.Engine -- run-pipeline examples/hello-world.yml
   --input language="python"
 ```
 
-## 4. Run a quick ad-hoc task (hardcoded pipeline)
+## 4️⃣ Run a quick ad-hoc task
 
 ```bash
 dotnet run --project CodeGenesis.Engine -- run "Add retry logic to the HttpClient service"
 ```
+
+> [!TIP]
+> Use `--max-turns 0` for unlimited agentic turns on complex tasks. See [CLI Reference](CLI-Reference) for all options.

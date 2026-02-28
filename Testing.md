@@ -1,14 +1,16 @@
-# Testing
+# 🧪 Testing
 
-## Test Project
+## Test Stack
 
-The `CodeGenesis.Engine.Tests` project contains unit tests for the engine, using:
+| Tool | Purpose |
+|---|---|
+| [xUnit](https://xunit.net/) | Test framework |
+| [NSubstitute](https://nsubstitute.github.io/) | Mocking library |
+| [FluentAssertions](https://fluentassertions.com/) | Assertion library |
 
-- **[xUnit](https://xunit.net/)** — test framework
-- **[NSubstitute](https://nsubstitute.github.io/)** — mocking library
-- **[FluentAssertions](https://fluentassertions.com/)** — assertion library
+---
 
-## Running Tests
+## ▶️ Running Tests
 
 ```bash
 # Run all tests
@@ -19,32 +21,84 @@ dotnet test --verbosity normal
 
 # Run a specific test class
 dotnet test --filter "FullyQualifiedName~CollectionParserTests"
+
+# Run tests from a specific namespace
+dotnet test --filter "Namespace~CodeGenesis.Engine.Tests.Claude"
 ```
 
-## Test Coverage
+---
+
+## 📊 Test Coverage
 
 | Test Class | Target | Tests |
-|------------|--------|-------|
-| `ClaudeResponseTests` | `ClaudeResponse` — JSON parsing, `FailureKind` classification, `Failure` factory | 17 |
-| `PipelineConfigLoaderTests` | `PipelineConfigLoader` — template resolution, YAML loading, validation | 15 |
-| `CollectionParserTests` | `CollectionParser` — JSON array, comma-separated, newline-separated, fallbacks | 12 |
-| `StepEntryTests` | `StepEntry` — discriminators, `ToStepConfig` mapping | 8 |
-| `DynamicStepTests` | `DynamicStep` — success/failure execution, retry, rate limit, fail_if, clone | 17 |
-| `PipelineContextTests` | `PipelineContext` — initialization, metrics, step outputs | 6 |
-| `StepResultTests` | `StepResult` — record equality, outcome values | 6 |
-| `McpServerConfigTests` | `McpServerConfig` — template resolution, immutability | 5 |
-| `RetryPolicyTests` | `RetryPolicy` — cascading resolution (step > global > defaults) | 4 |
-| **Total** | | **96** |
+|---|---|:---:|
+| `ClaudeResponseTests` | JSON parsing, `FailureKind` classification, `Failure` factory | **17** |
+| `DynamicStepTests` | Success/failure execution, retry, rate limit, fail_if, clone | **17** |
+| `PipelineConfigLoaderTests` | Template resolution, YAML loading, validation | **15** |
+| `CollectionParserTests` | JSON array, comma-separated, newline-separated, fallbacks | **12** |
+| `StepEntryTests` | Discriminators (`IsSimpleStep`, `IsForeach`, etc.), `ToStepConfig` | **8** |
+| `PipelineContextTests` | Initialization, metrics accumulation, step outputs | **6** |
+| `StepResultTests` | Record equality, outcome values | **6** |
+| `McpServerConfigTests` | Template resolution, immutability | **5** |
+| `RetryPolicyTests` | Cascading resolution (step → global → defaults) | **4** |
+| | **Total** | **96** |
 
-## CI
+---
 
-Tests run automatically via GitHub Actions on every push to `main` and on pull requests. See the [CI workflow](https://github.com/viamus/code-genesis/actions/workflows/ci.yml).
+## 🔄 CI
 
-## Writing New Tests
+Tests run automatically via **GitHub Actions** on every push to `main` and on pull requests.
 
-Follow the existing patterns:
+[![CI](https://github.com/viamus/code-genesis/actions/workflows/ci.yml/badge.svg)](https://github.com/viamus/code-genesis/actions/workflows/ci.yml)
 
-1. Mirror the source project's namespace structure (`Claude/`, `Config/`, `Pipeline/`, `Steps/`)
-2. Use `NSubstitute` to mock interfaces like `IClaudeRunner` and `IStepExecutor`
-3. Use `FluentAssertions` for readable assertions (`result.Should().Be(...)`)
-4. Name tests using the pattern `MethodName_Scenario_ExpectedResult`
+The workflow:
+1. ☑️ Sets up .NET 10 preview
+2. ☑️ Restores dependencies
+3. ☑️ Builds in Release configuration
+4. ☑️ Runs all tests
+
+---
+
+## ✍️ Writing New Tests
+
+### Conventions
+
+| Convention | Example |
+|---|---|
+| **File location** | Mirror source namespace (`Claude/`, `Config/`, `Pipeline/`, `Steps/`) |
+| **Test naming** | `MethodName_Scenario_ExpectedResult` |
+| **Mocking** | Use `NSubstitute` for interfaces (`IClaudeRunner`, `IStepExecutor`) |
+| **Assertions** | Use `FluentAssertions` (`result.Should().Be(...)`) |
+
+### Example
+
+```csharp
+[Fact]
+public async Task ExecuteAsync_Success_ReturnsSuccessResult()
+{
+    // Arrange
+    _claude.RunAsync(Arg.Any<ClaudeRequest>(), Arg.Any<CancellationToken>())
+        .Returns(new ClaudeResponse
+        {
+            Success = true,
+            Result = "done!",
+            InputTokens = 100,
+            OutputTokens = 50,
+            CostUsd = 0.01,
+            Duration = TimeSpan.FromSeconds(2)
+        });
+
+    var step = MakeStep();
+    var ctx = MakeContext();
+
+    // Act
+    var result = await step.ExecuteAsync(ctx, CancellationToken.None);
+
+    // Assert
+    result.Outcome.Should().Be(StepOutcome.Success);
+    result.Output.Should().Be("done!");
+}
+```
+
+> [!TIP]
+> When testing steps that depend on `IClaudeRunner`, use `NSubstitute.Returns()` to simulate different Claude responses (success, timeout, rate limit, max_turns, etc.).

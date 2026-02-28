@@ -1,6 +1,19 @@
-# Pipeline YAML Reference
+# 📋 Pipeline YAML Reference
 
 Pipelines are defined in YAML files with four sections:
+
+```mermaid
+graph TD
+    A[pipeline] --> B[metadata: name, description, version]
+    C[settings] --> D[model, max_turns, timeout, mcp_servers]
+    E[inputs] --> F[variables with defaults]
+    G[steps] --> H[step 1 → step 2 → step N]
+    I[outputs] --> J[result mappings]
+```
+
+---
+
+## 📄 Full Example
 
 ```yaml
 # ── Metadata ──────────────────────────────────────────
@@ -65,25 +78,40 @@ outputs:
     description: "Final result"
 ```
 
-## Template Variables
+---
 
-Use `{{variable}}` to reference inputs and `{{steps.<output_key>}}` to reference outputs from previous steps. Variables are resolved just before each step runs, so later steps always see the latest outputs.
+## 🔤 Template Variables
 
-## Understanding `max_turns`
+Use `{{variable}}` to reference inputs and `{{steps.<output_key>}}` to reference outputs from previous steps.
 
-A **turn** is one complete round-trip between CodeGenesis and Claude: the engine sends a prompt, Claude reasons about it, optionally calls tools (Read, Write, Edit, Bash, etc.), and returns a response.
+| Syntax | Description | Example |
+|---|---|---|
+| `{{variable}}` | Pipeline input | `{{task}}` |
+| `{{steps.<key>}}` | Output from a previous step | `{{steps.plan}}` |
+| `{{loop.item}}` | Current foreach item | Inside foreach only |
+| `{{loop.index}}` | Current foreach index | Inside foreach only |
 
-| Value | Behavior |
-|-------|----------|
-| `0`   | **Unlimited**: Claude runs with no turn limit. Use for complex, open-ended tasks. |
-| `1`   | Single-shot: Claude responds once with no tool use. Good for planning or review steps. |
-| `3-5` | Light agentic work: enough for reading a few files and producing a response (default). |
-| `10+` | Deep agentic work: Claude can explore the codebase, create/edit multiple files, run commands, and iterate. |
+> [!NOTE]
+> Variables are resolved just before each step runs, so later steps always see the latest outputs.
 
-You can set it at three levels (most specific wins):
+---
 
-1. **Per step** — `max_turns: 10` in a YAML step
-2. **Per pipeline** — `settings.max_turns: 5` in YAML global settings
-3. **Global default** — `MaxTurnsDefault` in `appsettings.json` or via `--max-turns` CLI flag (default: `5`)
+## ⏱️ Understanding `max_turns`
 
-> **Warning:** Unlimited turns (`0`) can consume significant API credits and run for a long time. Make sure `timeout_seconds` is configured appropriately.
+A **turn** is one complete round-trip between CodeGenesis and Claude: the engine sends a prompt, Claude reasons, optionally calls tools, and returns a response.
+
+| Value | Behavior | Use Case |
+|---|---|---|
+| `0` | ♾️ **Unlimited** | Complex, open-ended tasks |
+| `1` | 🎯 Single-shot, no tool use | Planning, review steps |
+| `3-5` | 🔧 Light agentic work | Read files + produce response **(default)** |
+| `10+` | ⚡ Deep agentic work | Multi-file creation, testing, iteration |
+
+**Priority** (most specific wins):
+
+```
+Per step  →  Per pipeline  →  Global default (5)
+```
+
+> [!WARNING]
+> Unlimited turns (`0`) can consume significant API credits. Make sure `timeout_seconds` is configured as a safety net.
