@@ -9,10 +9,12 @@ graph TD
     S --> C[Parallel]
     S --> D[Parallel Foreach]
     S --> E[Approval]
+    S --> UP[Use Pipeline]
     B -->|sequential| F[item 1 → item 2 → item N]
     C -->|concurrent| G["branch A ‖ branch B ‖ branch C"]
     D -->|concurrent| H["item 1 ‖ item 2 ‖ item N"]
     E -->|interactive| I["⚠ user confirms or rejects"]
+    UP -->|composition| K["📦 sub-pipeline execution"]
 ```
 
 ---
@@ -181,6 +183,100 @@ Pauses pipeline execution and prompts the user for confirmation:
 
 > [!CAUTION]
 > On rejection the pipeline stops immediately with a **Pipeline Failed** banner.
+
+---
+
+## 📦 Use Pipeline (Composition)
+
+Executes another YAML pipeline as a sub-pipeline. Enables **modular, reusable pipelines** that can be composed together.
+
+```yaml
+- name: "Run analysis"
+  use_pipeline: ./analysis.yml
+  inputs:
+    source: "{{steps.file_list}}"
+    focus: "architecture"
+  output_key: analysis_result
+  optional: false
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `name` | Yes | Step identifier |
+| `use_pipeline` | Yes | Relative or absolute path to the child YAML pipeline |
+| `inputs` | No | Input mappings from parent context to child pipeline inputs |
+| `output_key` | No | Store the child pipeline's output for later steps |
+| `optional` | No | If `true`, failure returns Skipped instead of Failed |
+
+### Input Mapping
+
+Parent variables and step outputs can be passed to the child pipeline via the `inputs` field. Template variables (`{{steps.xxx}}`, `{{variable}}`) are resolved in the parent's context before being passed:
+
+```yaml
+- name: "Run sub-pipeline"
+  use_pipeline: ./child.yml
+  inputs:
+    task: "{{task}}"                    # from parent input
+    data: "{{steps.previous_output}}"   # from parent step output
+```
+
+### Output Merging
+
+When the child pipeline finishes:
+- If the child declares **explicit `outputs`**, only those are exposed
+- If the child has **no `outputs` section**, all child step outputs are available
+- When `output_key` is set, child outputs are stored under that single key
+- When `output_key` is not set, child outputs merge directly into the parent context (without overwriting)
+
+### Circular Reference Detection
+
+CodeGenesis detects circular references (pipeline A calls B, B calls A) and fails immediately with a clear error. Detection is per async call chain, so parallel branches are isolated.
+
+### Example
+
+**`main.yml`** (parent):
+
+```yaml
+steps:
+  - name: Prepare data
+    prompt: "List the key source files."
+    output_key: file_list
+
+  - name: Run analysis
+    use_pipeline: ./analysis.yml
+    inputs:
+      source: "{{steps.file_list}}"
+      focus: "architecture and code organization"
+    output_key: analysis_result
+
+  - name: Generate report
+    prompt: |
+      Generate a report based on:
+      {{steps.analysis_result}}
+```
+
+**`analysis.yml`** (child):
+
+```yaml
+inputs:
+  source:
+    description: "Source to analyze"
+  focus:
+    description: "Analysis focus area"
+
+steps:
+  - name: Analyze code
+    prompt: "Analyze {{source}} for {{focus}}"
+    output_key: analysis
+
+outputs:
+  analysis:
+    source: analysis
+    description: "Analysis results"
+```
+
+> [!TIP]
+> Use `use_pipeline` to break large pipelines into focused, reusable modules. Each child pipeline can be tested and run independently.
 
 ---
 

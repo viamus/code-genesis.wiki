@@ -71,11 +71,20 @@ steps:
       Verdict: PASS or FAIL
     optional: true                  # pipeline continues if this fails
 
+  - name: "Run tests"
+    use_pipeline: ./testing.yml     # compose another pipeline
+    inputs:
+      code: "{{steps.result}}"
+    output_key: "test_results"
+
 # ── Outputs ───────────────────────────────────────────
 outputs:
   summary:
-    source: "steps.result"
-    description: "Final result"
+    source: "result"
+    description: "Final implementation result"
+  tests:
+    source: "test_results"
+    description: "Test execution results"
 ```
 
 ---
@@ -115,3 +124,27 @@ Per step  →  Per pipeline  →  Global default (5)
 
 > [!WARNING]
 > Unlimited turns (`0`) can consume significant API credits. Make sure `timeout_seconds` is configured as a safety net.
+
+---
+
+## 📤 Outputs Section
+
+The `outputs` section declares which step outputs a pipeline exposes. This is especially important for **composed pipelines** (via `use_pipeline`), where the parent needs to know what data the child produces.
+
+```yaml
+outputs:
+  summary:
+    source: "result"             # references a step's output_key
+    description: "Final result"
+  analysis:
+    source: "analysis"
+    description: "Detailed analysis"
+```
+
+| Field | Description |
+|---|---|
+| `source` | The `output_key` of a step whose output to expose |
+| `description` | Human-readable description of this output |
+
+> [!NOTE]
+> If a pipeline has no `outputs` section and is called via `use_pipeline`, **all** step outputs from the child are available to the parent. When `outputs` is defined, only the declared outputs are exposed.

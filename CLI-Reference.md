@@ -48,6 +48,8 @@ dotnet run --project CodeGenesis.Engine -- run-pipeline examples/hello-world.yml
 | `-i, --input` | Input override as `key=value` (repeatable) | — |
 | `-d, --directory` | Working directory | current |
 | `-m, --model` | Model override for all steps | from config |
+| `--resume` | Resume from last checkpoint (skips completed steps) | `false` |
+| `--from-step <STEP>` | Resume from a specific step name | — |
 
 ### Examples
 
@@ -63,7 +65,16 @@ dotnet run --project CodeGenesis.Engine -- run-pipeline pipeline.yml \
 # With model override
 dotnet run --project CodeGenesis.Engine -- run-pipeline pipeline.yml \
   --model claude-sonnet-4-6
+
+# Resume from last checkpoint
+dotnet run --project CodeGenesis.Engine -- run-pipeline pipeline.yml --resume
+
+# Resume from a specific step
+dotnet run --project CodeGenesis.Engine -- run-pipeline pipeline.yml --from-step "Execute"
 ```
+
+> [!NOTE]
+> `--resume` and `--from-step` are mutually exclusive. Checkpoints are saved automatically after each step completes. If the YAML file changed since the checkpoint, a warning is shown.
 
 > [!TIP]
 > See [Pipeline YAML Reference](Pipeline-YAML-Reference) for the full YAML configuration format.

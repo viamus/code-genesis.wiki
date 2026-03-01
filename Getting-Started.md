@@ -4,7 +4,7 @@
 
 | Requirement | Link |
 |---|---|
-| .NET 10 SDK (preview) | [Download](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| .NET 10 SDK | [Download](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | Claude Code CLI | [Getting Started](https://docs.anthropic.com/en/docs/claude-code/getting-started) |
 | Anthropic API key | [Console](https://console.anthropic.com/) |
 

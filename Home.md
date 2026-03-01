@@ -22,7 +22,7 @@ Define pipelines in YAML · Compose agents with Markdown bundles · Let Claude h
 | 🚀 | **[Getting Started](Getting-Started)** | Prerequisites, installation and first pipeline |
 | 💻 | **[CLI Reference](CLI-Reference)** | `run` and `run-pipeline` commands |
 | 📋 | **[Pipeline YAML Reference](Pipeline-YAML-Reference)** | YAML structure, template variables, max_turns |
-| 🔀 | **[Step Types](Step-Types)** | Simple, Foreach, Parallel, ParallelForeach, Approval |
+| 🔀 | **[Step Types](Step-Types)** | Simple, Foreach, Parallel, ParallelForeach, Approval, UsePipeline |
 | 🔌 | **[MCP Servers](MCP-Servers)** | Custom tools via MCP stdio protocol |
 | 📦 | **[Context Bundles](Context-Bundles)** | Reusable agent instruction packages |
 | ⚙️ | **[Configuration](Configuration)** | Environment variables, appsettings.json, logs |

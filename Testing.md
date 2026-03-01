@@ -32,16 +32,18 @@ dotnet test --filter "Namespace~CodeGenesis.Engine.Tests.Claude"
 
 | Test Class | Target | Tests |
 |---|---|:---:|
-| `ClaudeResponseTests` | JSON parsing, `FailureKind` classification, `Failure` factory | **17** |
-| `DynamicStepTests` | Success/failure execution, retry, rate limit, fail_if, clone | **17** |
-| `PipelineConfigLoaderTests` | Template resolution, YAML loading, validation | **15** |
+| `UsePipelineStepTests` | Sub-pipeline execution, input mapping, output merging, circular detection | **20** |
+| `DynamicStepTests` | Success/failure execution, retry, rate limit, fail_if, clone | **20** |
+| `PipelineConfigLoaderTests` | Template resolution, YAML loading, validation | **20** |
+| `ClaudeResponseTests` | JSON parsing, `FailureKind` classification, `Failure` factory | **15** |
 | `CollectionParserTests` | JSON array, comma-separated, newline-separated, fallbacks | **12** |
-| `StepEntryTests` | Discriminators (`IsSimpleStep`, `IsForeach`, etc.), `ToStepConfig` | **8** |
+| `StepEntryTests` | Discriminators (`IsSimpleStep`, `IsForeach`, etc.), `ToStepConfig` | **11** |
+| `McpServerConfigTests` | Template resolution, immutability | **10** |
+| `McpContextBuilderTests` | MCP tools section generation for system prompts | **9** |
 | `PipelineContextTests` | Initialization, metrics accumulation, step outputs | **6** |
 | `StepResultTests` | Record equality, outcome values | **6** |
-| `McpServerConfigTests` | Template resolution, immutability | **5** |
 | `RetryPolicyTests` | Cascading resolution (step → global → defaults) | **4** |
-| | **Total** | **96** |
+| | **Total** | **133** |
 
 ---
 
@@ -52,7 +54,7 @@ Tests run automatically via **GitHub Actions** on every push to `main` and on pu
 [![CI](https://github.com/viamus/code-genesis/actions/workflows/ci.yml/badge.svg)](https://github.com/viamus/code-genesis/actions/workflows/ci.yml)
 
 The workflow:
-1. ☑️ Sets up .NET 10 preview
+1. ☑️ Sets up .NET 10 SDK (10.0.103)
 2. ☑️ Restores dependencies
 3. ☑️ Builds in Release configuration
 4. ☑️ Runs all tests

@@ -12,7 +12,7 @@ graph TD
 
     CLI --> |RunCommand<br/>RunPipelineCommand| P
     P --> |PipelineExecutor<br/>PipelineContext| S
-    S --> |DynamicStep<br/>ForeachStep<br/>ParallelStep| CL
+    S --> |DynamicStep<br/>ForeachStep<br/>ParallelStep<br/>UsePipelineStep| CL
     CL --> |ClaudeCliRunner<br/>IClaudeRunner| EXT["☁️ Claude Code CLI"]
 ```
 
@@ -25,6 +25,7 @@ code-genesis/
 │
 ├── 📄 Solution.slnx
 ├── 📄 README.md
+├── 📄 global.json                         # Pins .NET SDK version (10.0.103)
 │
 ├── 🔧 .github/
 │   └── workflows/
@@ -34,6 +35,11 @@ code-genesis/
 │   ├── hello-world.yml                     # Sample pipeline
 │   ├── foreach-parallel.yml                # Foreach + parallel demo
 │   ├── parallel-foreach.yml                # Parallel foreach demo
+│   ├── approval.yml                        # Approval step demo
+│   ├── fail-if-step.yml                    # fail_if post-check demo
+│   ├── use-pipeline/                       # Pipeline composition demo
+│   │   ├── main.yml                        # Parent pipeline
+│   │   └── analysis.yml                    # Reusable child pipeline
 │   └── contexts/planner/                   # Sample context bundle
 │
 ├── 🧬 CodeGenesis.Engine/                  # Main project
@@ -56,6 +62,7 @@ code-genesis/
 │   │   ├── ContextBundleLoader.cs          # Context bundles from directories
 │   │   ├── AgentDefinition.cs              # Agent config model
 │   │   ├── McpServerConfig.cs              # MCP stdio server config
+│   │   ├── McpContextBuilder.cs            # Builds MCP tools section for system prompt
 │   │   └── MarkdownFrontmatterParser.cs    # YAML frontmatter from .md files
 │   │
 │   ├── 🔄 Pipeline/                        # Core pipeline framework
@@ -65,7 +72,8 @@ code-genesis/
 │   │   ├── IStepExecutor.cs                # Interface for recursive execution
 │   │   ├── CollectionParser.cs             # JSON/CSV/newline collections
 │   │   ├── StepResult.cs                   # Step output model
-│   │   └── RetryPolicy.cs                  # Retry configuration resolution
+│   │   ├── RetryPolicy.cs                  # Retry configuration resolution
+│   │   └── CheckpointManager.cs            # Resume/checkpoint persistence
 │   │
 │   ├── ⚡ Steps/                            # Step implementations
 │   │   ├── DynamicStep.cs                  # YAML-driven dynamic step
@@ -73,6 +81,7 @@ code-genesis/
 │   │   ├── ParallelStep.cs                 # Concurrent branches
 │   │   ├── ParallelForeachStep.cs          # Concurrent iteration
 │   │   ├── ApprovalStep.cs                 # Interactive approval
+│   │   ├── UsePipelineStep.cs              # Pipeline composition (sub-pipeline)
 │   │   ├── StepBuilder.cs                  # Builds step trees from YAML
 │   │   ├── PlanStep.cs                     # Built-in planning step
 │   │   ├── ExecuteStep.cs                  # Built-in execution step
@@ -87,6 +96,7 @@ code-genesis/
     │   └── ClaudeResponseTests.cs
     ├── Config/
     │   ├── McpServerConfigTests.cs
+    │   ├── McpContextBuilderTests.cs
     │   ├── PipelineConfigLoaderTests.cs
     │   └── StepEntryTests.cs
     ├── Pipeline/
@@ -95,7 +105,8 @@ code-genesis/
     │   ├── RetryPolicyTests.cs
     │   └── StepResultTests.cs
     └── Steps/
-        └── DynamicStepTests.cs
+        ├── DynamicStepTests.cs
+        └── UsePipelineStepTests.cs
 ```
 
 ---
